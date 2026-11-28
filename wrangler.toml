@@ -1,10 +1,15 @@
-# Cloudflare Pages Configuration
-# Deploy via Cloudflare Pages Git integration (Build command: `npm run build`, Output directory: `dist`)
-# or via CLI: `npx wrangler pages deploy dist`
+# Cloudflare Workers with Static Assets Configuration
+# Deploy via Cloudflare Workers Builds (`npm run build` + `npx wrangler deploy`)
+# or via CLI: `npm run cf:deploy`
 
 name = "cbp-comm-dashboard"
-pages_build_output_dir = "dist"
+main = "worker/index.ts"
 compatibility_date = "2026-01-15"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 [vars]
 STATION_ICAO = "KLFT"
