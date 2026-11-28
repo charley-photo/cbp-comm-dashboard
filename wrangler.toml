@@ -1,0 +1,11 @@
+# Cloudflare Pages Configuration
+# Deploy via Cloudflare Pages Git integration (Build command: `npm run build`, Output directory: `dist`)
+# or via CLI: `npx wrangler pages deploy dist`
+
+name = "cbp-comm-dashboard"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-01-15"
+
+[vars]
+STATION_ICAO = "KLFT"
+REGION_LABEL = "Lafayette / Acadiana MSA"

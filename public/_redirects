@@ -1,0 +1,6 @@
+# Named Command Center deep-link routes (Cloudflare Pages also auto-serves index.html for unknown SPA routes when no 404.html exists)
+/overview        /index.html   200
+/skyframe        /index.html   200
+/aerogrid        /index.html   200
+/market          /index.html   200
+/split           /index.html   200

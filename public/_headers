@@ -1,0 +1,13 @@
+# Cloudflare Pages HTTP Headers
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=*, fullscreen=*, clipboard-write=(self)
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://upcoming-commercial.charlesbraunphotography.com https://uasscout.charlesbraun.app https://acadiana-re-market.charlesbraunphotography.com https://aviationweather.gov http://localhost:* http://127.0.0.1:*; frame-src 'self' https://*.charlesbraunphotography.com https://*.charlesbraun.app https://*.pages.dev https://*.vercel.app http://localhost:* http://127.0.0.1:*; frame-ancestors 'self';
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate

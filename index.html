@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070B14" />
+    <meta
+      name="description"
+      content="Charles Braun Photography — Commercial Aerial & Market Intelligence Command Center unifying SkyFrame, AEROGRID // CBP, and Acadiana Market Trends."
+    />
+    <title>CBP // Command Center — Commercial Aerial &amp; Market Intelligence</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="shell">
+      <!-- TOP COMMAND BAR (compact single row, < 12% viewport) -->
+      <header class="topbar" aria-label="Command bar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="btn-toggle-rail"
+            class="icon-btn"
+            title="Toggle navigation rail (B)"
+            aria-label="Toggle navigation rail"
+            aria-expanded="true"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M3 5h14M3 10h10M3 15h14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button type="button" class="brand-btn" data-nav="overview" title="Return to Command Deck (0)">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path d="M4 9V4h5M19 4h5v5M24 19v5h-5M9 24H4v-5" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="14" cy="14" r="4.5" stroke="#F59E0B" stroke-width="1.8" />
+                <circle cx="14" cy="14" r="1.5" fill="#F59E0B" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-title">CBP <span class="brand-sep">//</span> COMMAND</span>
+              <span class="brand-sub">ACADIANA COMMERCIAL &amp; UAS OPS</span>
+            </span>
+          </button>
+
+          <div class="topbar-divider" aria-hidden="true"></div>
+
+          <div id="active-context-pill" class="context-pill" aria-live="polite">
+            <span class="status-dot" data-accent="cyan"></span>
+            <span id="active-context-label">COMMAND DECK</span>
+          </div>
+        </div>
+
+        <div class="topbar-telemetry" aria-label="Live mission telemetry">
+          <div class="tele-chip" id="tele-clock" title="Lafayette, LA Local Time &amp; Zulu (UTC)">
+            <span class="tele-key">LFT</span>
+            <span class="tele-val" id="clock-local">--:--</span>
+            <span class="tele-muted" id="clock-zulu">--:--Z</span>
+          </div>
+          <div class="tele-chip" id="tele-solar" title="Lafayette Solar Phase &amp; Next Golden Hour">
+            <span class="tele-key">SUN</span>
+            <span class="tele-val" id="solar-topbar-phase">--</span>
+            <span class="tele-muted" id="solar-topbar-next">--</span>
+          </div>
+          <button
+            type="button"
+            class="tele-chip tele-chip-btn"
+            id="tele-metar-btn"
+            popovertarget="ops-drawer"
+            title="KLFT Lafayette Regional Airport METAR — Open Field Ops"
+          >
+            <span class="tele-key">KLFT</span>
+            <span class="tele-val" id="metar-topbar-cat">--</span>
+            <span class="tele-muted" id="metar-topbar-wind">METAR</span>
+          </button>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            id="btn-split-toggle"
+            class="cmd-btn"
+            title="Toggle Dual Split-Screen (S)"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2.5" y="3.5" width="15" height="13" rx="2" stroke="currentColor" stroke-width="1.6" />
+              <path d="M10 3.5v13" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <span class="btn-label">Split</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-ops-drawer"
+            class="cmd-btn"
+            popovertarget="ops-drawer"
+            title="Field Ops: Solar, Weather, Checklist &amp; Notes (N)"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5 4.5h10a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5Z" stroke="currentColor" stroke-width="1.6" />
+              <path d="M6.5 8.5h7M6.5 12h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <span class="btn-label">Field Ops</span>
+            <span class="badge-count" id="checklist-badge">0/5</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-command"
+            class="cmd-btn cmd-btn-kbd"
+            title="Open Command Palette (Ctrl+K)"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6" />
+              <path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <span class="btn-label">Command</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-sources"
+            class="icon-btn"
+            title="Configure Hosted vs. Local Project Endpoints"
+            aria-label="Configure module sources"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M10 12.75a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M16.2 12.1a1.35 1.35 0 0 0 .27 1.49l.05.05a1.64 1.64 0 1 1-2.32 2.32l-.05-.05a1.35 1.35 0 0 0-1.49-.27 1.35 1.35 0 0 0-.82 1.24v.14a1.64 1.64 0 1 1-3.28 0v-.08a1.35 1.35 0 0 0-.88-1.24 1.35 1.35 0 0 0-1.49.27l-.05.05a1.64 1.64 0 1 1-2.32-2.32l.05-.05a1.35 1.35 0 0 0 .27-1.49 1.35 1.35 0 0 0-1.24-.82H2.8a1.64 1.64 0 1 1 0-3.28h.08a1.35 1.35 0 0 0 1.24-.88 1.35 1.35 0 0 0-.27-1.49l-.05-.05a1.64 1.64 0 1 1 2.32-2.32l.05.05a1.35 1.35 0 0 0 1.49.27h.06a1.35 1.35 0 0 0 .82-1.24V2.8a1.64 1.64 0 1 1 3.28 0v.08a1.35 1.35 0 0 0 .82 1.24 1.35 1.35 0 0 0 1.49-.27l.05-.05a1.64 1.64 0 1 1 2.32 2.32l-.05.05a1.35 1.35 0 0 0-.27 1.49v.06a1.35 1.35 0 0 0 1.24.82h.14a1.64 1.64 0 1 1 0 3.28h-.08a1.35 1.35 0 0 0-1.24.82Z"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- LEFT COMMAND RAIL -->
+      <aside class="rail" id="nav-rail" aria-label="Primary workspace navigation">
+        <div class="rail-section">
+          <div class="rail-label">COMMAND</div>
+          <button type="button" class="rail-item is-active" data-nav="overview" title="Command Deck Overview (0)">
+            <span class="rail-code">00</span>
+            <span class="rail-copy">
+              <span class="rail-name">Command Deck</span>
+              <span class="rail-meta">Telemetry &amp; Launch</span>
+            </span>
+            <kbd class="rail-kbd">0</kbd>
+          </button>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-label">INTELLIGENCE MODULES</div>
+          <button type="button" class="rail-item" data-nav="skyframe" data-accent="skyframe" title="SkyFrame — Commercial Pipeline (1)">
+            <span class="rail-code">01</span>
+            <span class="rail-copy">
+              <span class="rail-name">SkyFrame</span>
+              <span class="rail-meta" id="rail-meta-skyframe">Hosted · Ready</span>
+            </span>
+            <span class="rail-dot" id="rail-dot-skyframe" data-state="checking"></span>
+          </button>
+
+          <button type="button" class="rail-item" data-nav="aerogrid" data-accent="aerogrid" title="AEROGRID // CBP — UAS Scout (2)">
+            <span class="rail-code">02</span>
+            <span class="rail-copy">
+              <span class="rail-name">AEROGRID // CBP</span>
+              <span class="rail-meta" id="rail-meta-aerogrid">Hosted · Mission Deck</span>
+            </span>
+            <span class="rail-dot" id="rail-dot-aerogrid" data-state="checking"></span>
+          </button>
+
+          <button type="button" class="rail-item" data-nav="market" data-accent="market" title="Acadiana Market Intelligence (3)">
+            <span class="rail-code">03</span>
+            <span class="rail-copy">
+              <span class="rail-name">Market Intel</span>
+              <span class="rail-meta" id="rail-meta-market">Hosted · Ready</span>
+            </span>
+            <span class="rail-dot" id="rail-dot-market" data-state="checking"></span>
+          </button>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-label">WORKSPACE PRESETS</div>
+          <button type="button" class="rail-item" data-preset="pitch" title="Split: SkyFrame + Market Intel (S)">
+            <span class="rail-code">SP</span>
+            <span class="rail-copy">
+              <span class="rail-name">Commercial Pitch</span>
+              <span class="rail-meta">SkyFrame + Market</span>
+            </span>
+          </button>
+          <button type="button" class="rail-item" data-preset="flight" title="AeroGrid + Field Ops Solar/METAR">
+            <span class="rail-code">FL</span>
+            <span class="rail-copy">
+              <span class="rail-name">Pre-Flight Brief</span>
+              <span class="rail-meta">AeroGrid + KLFT Ops</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="rail-footer">
+          <button type="button" class="source-pill" id="btn-rail-sources" title="Switch Hosted vs. Local Project Folder URLs">
+            <span class="source-pill-dot" id="source-mode-dot"></span>
+            <span class="source-pill-text" id="source-mode-label">HOSTED PRODUCTION</span>
+          </button>
+          <div class="rail-brand-foot">
+            <span>Charles Braun Photography</span>
+            <span>Lafayette · Acadiana MSA</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN STAGE -->
+      <main class="stage" id="stage">
+        <!-- VIEW 0: COMMAND DECK OVERVIEW -->
+        <section id="view-overview" class="overview-view" aria-label="Command Deck Overview">
+          <div class="overview-inner">
+            <div class="hero-band">
+              <div class="hero-copy">
+                <div class="eyebrow">
+                  <span class="pulse-dot"></span>
+                  CHARLES BRAUN PHOTOGRAPHY // OPERATIONS COMMAND
+                </div>
+                <h1>Acadiana Commercial Aerial &amp; Market Intelligence</h1>
+                <p>
+                  Unified flight-ops and commercial pipeline command center connecting
+                  <strong>SkyFrame</strong>, <strong>AEROGRID // CBP</strong>, and
+                  <strong>Acadiana Real Estate Market Trends</strong> — built for Cloudflare Pages with instant Hosted or Local Project switching.
+                </p>
+              </div>
+              <div class="hero-actions">
+                <button type="button" class="btn-primary" data-preset="pitch">
+                  Launch Split Command
+                </button>
+                <button type="button" class="btn-secondary" id="btn-refresh-telemetry">
+                  Refresh Telemetry
+                </button>
+              </div>
+            </div>
+
+            <!-- LIVE TELEMETRY STRIP -->
+            <div class="telemetry-grid" aria-label="Lafayette Flight and Solar Telemetry">
+              <article class="tele-card">
+                <header class="tele-card-head">
+                  <span class="tele-card-kicker">SOLAR EPHEMERIS · LAFAYETTE, LA</span>
+                  <span class="phase-pill" id="ov-solar-phase">--</span>
+                </header>
+                <div class="tele-card-main">
+                  <div class="tele-big" id="ov-solar-elev">--°</div>
+                  <div class="tele-sub">
+                    <span>Azimuth <strong id="ov-solar-az">--°</strong></span>
+                    <span>Shadow Ratio <strong id="ov-shadow-ratio">--</strong></span>
+                  </div>
+                </div>
+                <dl class="tele-kv-row">
+                  <div>
+                    <dt>AM Golden</dt>
+                    <dd id="ov-am-golden">--</dd>
+                  </div>
+                  <div>
+                    <dt>Solar Noon</dt>
+                    <dd id="ov-solar-noon">--</dd>
+                  </div>
+                  <div>
+                    <dt>PM Golden</dt>
+                    <dd id="ov-pm-golden">--</dd>
+                  </div>
+                  <div>
+                    <dt>Next Window</dt>
+                    <dd id="ov-next-golden">--</dd>
+                  </div>
+                </dl>
+              </article>
+
+              <article class="tele-card">
+                <header class="tele-card-head">
+                  <span class="tele-card-kicker">AVIATION WEATHER · KLFT METAR</span>
+                  <span class="phase-pill" id="ov-metar-cat">CHECKING</span>
+                </header>
+                <div class="tele-card-main">
+                  <div class="tele-big" id="ov-metar-wind">-- mph</div>
+                  <div class="tele-sub">
+                    <span id="ov-metar-advisory">Fetching Lafayette Regional Airport...</span>
+                    <span class="mono-dim" id="ov-metar-raw">--</span>
+                  </div>
+                </div>
+                <dl class="tele-kv-row">
+                  <div>
+                    <dt>Visibility</dt>
+                    <dd id="ov-metar-vis">--</dd>
+                  </div>
+                  <div>
+                    <dt>Ceiling</dt>
+                    <dd id="ov-metar-ceil">--</dd>
+                  </div>
+                  <div>
+                    <dt>Temp</dt>
+                    <dd id="ov-metar-temp">--</dd>
+                  </div>
+                  <div>
+                    <dt>Altimeter</dt>
+                    <dd id="ov-metar-altim">--</dd>
+                  </div>
+                </dl>
+              </article>
+            </div>
+
+            <!-- 3 MODULE LAUNCH CARDS (Subgrid-aligned) -->
+            <div class="section-header">
+              <h2>CONNECTED INTELLIGENCE MODULES</h2>
+              <span class="section-hint" id="telemetry-timestamp">Probing live endpoints...</span>
+            </div>
+            <div class="module-grid" id="overview-module-grid"></div>
+
+            <!-- BOTTOM ROW: QUICK OPS CHECKLIST + MISSION SCRATCHPAD -->
+            <div class="ops-overview-grid">
+              <article class="panel-card">
+                <header class="panel-head">
+                  <div>
+                    <span class="tele-card-kicker">PRE-FLIGHT &amp; PITCH READINESS</span>
+                    <h3>Mission Checklist</h3>
+                  </div>
+                  <button type="button" class="btn-ghost-sm" id="btn-reset-checklist">Reset</button>
+                </header>
+                <ul class="checklist" id="overview-checklist"></ul>
+                <form class="checklist-add" id="overview-checklist-form">
+                  <input
+                    type="text"
+                    id="overview-checklist-input"
+                    placeholder="Add checkpoint (e.g., Confirm Broussard site access)..."
+                    aria-label="Add mission checkpoint"
+                  />
+                  <button type="submit" class="btn-secondary-sm">Add</button>
+                </form>
+              </article>
+
+              <article class="panel-card">
+                <header class="panel-head">
+                  <div>
+                    <span class="tele-card-kicker">PERSISTENT WORKSPACE SCRATCHPAD</span>
+                    <h3>Shoot Notes &amp; Targets</h3>
+                  </div>
+                  <span class="mono-dim" id="notes-save-indicator">Saved locally</span>
+                </header>
+                <textarea
+                  id="overview-notes"
+                  class="notes-area"
+                  rows="7"
+                  aria-label="Mission shoot notes"
+                  placeholder="Log site coordinates, client contacts, LAANC ceilings, or shot lists..."
+                ></textarea>
+                <div class="shortcut-strip" aria-label="Keyboard shortcuts">
+                  <span><kbd>0</kbd> Overview</span>
+                  <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Modules</span>
+                  <span><kbd>S</kbd> Split</span>
+                  <span><kbd>B</kbd> Rail</span>
+                  <span><kbd>N</kbd> Field Ops</span>
+                  <span><kbd>Ctrl K</kbd> Command</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- LIVE WORKSPACE STAGE (SINGLE OR DUAL SPLIT-SCREEN) -->
+        <section id="view-workspace" class="workspace-view" hidden aria-label="Live module workspace">
+          <div class="workspace-grid" id="workspace-grid" data-layout="single">
+            <!-- PANE A -->
+            <div class="pane" id="pane-left" data-pane="left">
+              <div class="pane-bar">
+                <div class="pane-bar-left">
+                  <span class="pane-dot" id="pane-left-dot"></span>
+                  <select id="pane-left-select" class="pane-select" aria-label="Primary pane module">
+                    <option value="skyframe">01 · SkyFrame</option>
+                    <option value="aerogrid">02 · AEROGRID // CBP</option>
+                    <option value="market">03 · Acadiana Market Intel</option>
+                  </select>
+                  <span class="pane-mode-badge" id="pane-left-mode">HOSTED</span>
+                  <span class="pane-url" id="pane-left-url"></span>
+                </div>
+                <div class="pane-bar-actions">
+                  <button type="button" class="pane-btn" id="pane-left-reload" title="Reload active frame">
+                    Reload
+                  </button>
+                  <a
+                    id="pane-left-external"
+                    class="pane-btn"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open in new tab"
+                  >
+                    Pop Out ↗
+                  </a>
+                </div>
+              </div>
+              <div class="pane-body" id="pane-left-body"></div>
+            </div>
+
+            <!-- INTERACTIVE SPLITTER (visible in split layout) -->
+            <div
+              id="split-handle"
+              class="split-handle"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize split panels"
+              aria-valuemin="25"
+              aria-valuemax="75"
+              aria-valuenow="50"
+              tabindex="0"
+              hidden
+            >
+              <button type="button" class="split-swap-btn" id="btn-swap-panes" title="Swap left and right panels">
+                ⇄
+              </button>
+            </div>
+
+            <!-- PANE B (visible in split layout) -->
+            <div class="pane" id="pane-right" data-pane="right" hidden>
+              <div class="pane-bar">
+                <div class="pane-bar-left">
+                  <span class="pane-dot" id="pane-right-dot"></span>
+                  <select id="pane-right-select" class="pane-select" aria-label="Secondary pane module">
+                    <option value="skyframe">01 · SkyFrame</option>
+                    <option value="aerogrid">02 · AEROGRID // CBP</option>
+                    <option value="market">03 · Acadiana Market Intel</option>
+                  </select>
+                  <span class="pane-mode-badge" id="pane-right-mode">HOSTED</span>
+                  <span class="pane-url" id="pane-right-url"></span>
+                </div>
+                <div class="pane-bar-actions">
+                  <button type="button" class="pane-btn" id="pane-right-reload" title="Reload right frame">
+                    Reload
+                  </button>
+                  <a
+                    id="pane-right-external"
+                    class="pane-btn"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open in new tab"
+                  >
+                    Pop Out ↗
+                  </a>
+                  <button type="button" class="pane-btn" id="pane-right-close" title="Exit Split View">
+                    ✕
+                  </button>
+                </div>
+              </div>
+              <div class="pane-body" id="pane-right-body"></div>
+            </div>
+          </div>
+
+          <!-- Hidden parking bay for keep-alive iframes not currently displayed -->
+          <div id="iframe-pool" hidden aria-hidden="true"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- NON-MODAL FIELD OPS DRAWER (Native Popover Dialog) -->
+    <dialog id="ops-drawer" popover="auto" class="ops-drawer" aria-labelledby="ops-drawer-title">
+      <div class="drawer-inner">
+        <header class="drawer-header">
+          <div>
+            <span class="tele-card-kicker">FIELD OPERATIONS</span>
+            <h2 id="ops-drawer-title">Lafayette Solar, METAR &amp; Notes</h2>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            popovertarget="ops-drawer"
+            popovertargetaction="hide"
+            aria-label="Close Field Ops drawer"
+          >
+            ✕
+          </button>
+        </header>
+
+        <div class="drawer-scroll">
+          <section class="drawer-block">
+            <h3>Solar Windows · Lafayette, LA</h3>
+            <div class="drawer-metrics">
+              <div><span>Phase</span><strong id="dr-solar-phase">--</strong></div>
+              <div><span>Sun Elev</span><strong id="dr-solar-elev">--</strong></div>
+              <div><span>Azimuth</span><strong id="dr-solar-az">--</strong></div>
+              <div><span>Shadow</span><strong id="dr-shadow">--</strong></div>
+              <div><span>Sunrise</span><strong id="dr-sunrise">--</strong></div>
+              <div><span>Sunset</span><strong id="dr-sunset">--</strong></div>
+            </div>
+          </section>
+
+          <section class="drawer-block">
+            <h3>KLFT Aviation Weather</h3>
+            <p class="drawer-advisory" id="dr-metar-advisory">Checking KLFT...</p>
+            <code class="metar-raw-box" id="dr-metar-raw">--</code>
+          </section>
+
+          <section class="drawer-block">
+            <h3>Mission Checklist</h3>
+            <ul class="checklist" id="drawer-checklist"></ul>
+          </section>
+
+          <section class="drawer-block">
+            <h3>Scratchpad Notes</h3>
+            <textarea
+              id="drawer-notes"
+              class="notes-area"
+              rows="6"
+              aria-label="Field ops scratchpad notes"
+            ></textarea>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- MODAL: COMMAND PALETTE (Native Modal Dialog — no role/aria-modal needed) -->
+    <dialog id="command-dialog" class="modal-dialog cmd-dialog" closedby="any" aria-labelledby="command-dialog-title">
+      <div class="modal-shell">
+        <header class="cmd-head">
+          <h1 id="command-dialog-title" class="sr-only">Command Palette</h1>
+          <input
+            type="search"
+            id="command-search"
+            class="cmd-search"
+            placeholder="Jump to module, split layout, local source, or quick launch..."
+            autocomplete="off"
+            autofocus
+          />
+          <form method="dialog">
+            <button type="submit" class="pane-btn">Esc</button>
+          </form>
+        </header>
+        <ul id="command-list" class="cmd-list" role="listbox" aria-label="Available commands"></ul>
+      </div>
+    </dialog>
+
+    <!-- MODAL: SOURCES & DEPLOYMENT CONFIG (Hosted vs Local Project Folders) -->
+    <dialog id="sources-dialog" class="modal-dialog sources-dialog" closedby="any" aria-labelledby="sources-dialog-title">
+      <div class="modal-shell">
+        <header class="modal-header">
+          <div>
+            <span class="tele-card-kicker">ENDPOINT &amp; WORKSPACE ROUTING</span>
+            <h1 id="sources-dialog-title">Hosted URLs vs. Local Project Folders</h1>
+          </div>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" aria-label="Close source settings">✕</button>
+          </form>
+        </header>
+
+        <div class="modal-body">
+          <div class="mode-switch-bar">
+            <p>
+              Switch all modules at once between live <strong>Cloudflare / Vercel Hosted</strong> production deployments and your <strong>Local Project Folders</strong> dev servers.
+            </p>
+            <div class="mode-switch-actions">
+              <button type="button" class="btn-secondary-sm" id="btn-all-hosted">All Hosted</button>
+              <button type="button" class="btn-secondary-sm" id="btn-all-local">All Local</button>
+            </div>
+          </div>
+
+          <div id="sources-form-list" class="sources-list"></div>
+
+          <details class="config-details">
+            <summary>Enable Inline Embedding for AEROGRID // CBP (Cloudflare Pages <code>_headers</code>)</summary>
+            <p>
+              <code>https://uasscout.charlesbraun.app/</code> currently serves <code>X-Frame-Options: SAMEORIGIN</code>, which prevents cross-origin iframe embedding. Update <code>cbp-uas-scout/public/_headers</code> to replace <code>X-Frame-Options</code> with <code>Content-Security-Policy: frame-ancestors</code>:
+            </p>
+            <pre class="code-box"><code id="aerogrid-headers-code"></code></pre>
+            <button type="button" class="btn-secondary-sm" id="btn-copy-headers-modal">Copy _headers Snippet</button>
+          </details>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-ghost-sm" id="btn-reset-sources">Reset Defaults</button>
+          <div class="modal-footer-right">
+            <form method="dialog">
+              <button type="submit" class="btn-secondary-sm">Cancel</button>
+            </form>
+            <button type="button" class="btn-primary-sm" id="btn-save-sources" autofocus>Apply &amp; Save</button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+
+    <!-- NON-BLOCKING TOAST -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

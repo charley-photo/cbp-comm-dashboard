@@ -1,0 +1,20 @@
+{
+  "name": "cbp-comm-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Charles Braun Photography — Commercial Aerial & Market Intelligence Command Center",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "cf:dev": "wrangler pages dev dist",
+    "cf:deploy": "npm run build && wrangler pages deploy dist"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
+  }
+}
