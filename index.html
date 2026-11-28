@@ -4,12 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#070B14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CBP Command" />
     <meta
       name="description"
       content="Charles Braun Photography — Commercial Aerial & Market Intelligence Command Center unifying SkyFrame, AEROGRID // CBP, and Acadiana Market Trends."
     />
     <title>CBP // Command Center — Commercial Aerial &amp; Market Intelligence</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -150,8 +157,18 @@
         </div>
       </header>
 
-      <!-- LEFT COMMAND RAIL -->
+      <!-- MOBILE/TABLET RAIL BACKDROP -->
+      <div id="rail-backdrop" class="rail-backdrop" hidden aria-hidden="true"></div>
+
+      <!-- LEFT COMMAND RAIL (Drawer on mobile/tablet, collapsible rail on desktop) -->
       <aside class="rail" id="nav-rail" aria-label="Primary workspace navigation">
+        <div class="rail-mobile-head">
+          <span class="rail-mobile-title">NAVIGATION</span>
+          <button type="button" class="icon-btn" id="btn-close-rail" aria-label="Close navigation menu">
+            ✕
+          </button>
+        </div>
+
         <div class="rail-section">
           <div class="rail-label">COMMAND</div>
           <button type="button" class="rail-item is-active" data-nav="overview" title="Command Deck Overview (0)">
@@ -213,6 +230,10 @@
         </div>
 
         <div class="rail-footer">
+          <button type="button" class="source-pill install-pwa-btn" id="btn-install-pwa" hidden title="Install CBP Command Center as an app">
+            <span class="source-pill-dot" style="background: var(--accent-sky)"></span>
+            <span class="source-pill-text">INSTALL APP</span>
+          </button>
           <button type="button" class="source-pill" id="btn-rail-sources" title="Switch Hosted vs. Local Project Folder URLs">
             <span class="source-pill-dot" id="source-mode-dot"></span>
             <span class="source-pill-text" id="source-mode-label">HOSTED PRODUCTION</span>
@@ -469,6 +490,46 @@
           <div id="iframe-pool" hidden aria-hidden="true"></div>
         </section>
       </main>
+
+      <!-- MOBILE BOTTOM TAB BAR (visible on phones <= 768px) -->
+      <nav class="mobile-nav" aria-label="Mobile quick navigation">
+        <button type="button" class="mobile-nav-item is-active" data-nav="overview">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.6" />
+            <rect x="11" y="3" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.6" />
+            <rect x="3" y="11" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.6" />
+            <rect x="11" y="11" width="6" height="6" rx="1.4" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <span>Deck</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-nav="skyframe" data-accent="skyframe">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3.5 14.5 8 10l3 3 5.5-6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12.5 6.5h4v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>SkyFrame</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-nav="aerogrid" data-accent="aerogrid">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 7V4h3M13 4h3v3M16 13v3h-3M7 16H4v-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <span>AeroGrid</span>
+        </button>
+        <button type="button" class="mobile-nav-item" data-nav="market" data-accent="market">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 15.5V9.5M10 15.5V5.5M16 15.5V11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span>Market</span>
+        </button>
+        <button type="button" class="mobile-nav-item" popovertarget="ops-drawer">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 4.5h10a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5Z" stroke="currentColor" stroke-width="1.6" />
+            <path d="M6.5 8.5h7M6.5 12h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span>Field Ops</span>
+        </button>
+      </nav>
     </div>
 
     <!-- NON-MODAL FIELD OPS DRAWER (Native Popover Dialog) -->

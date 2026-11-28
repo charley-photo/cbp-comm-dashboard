@@ -45,6 +45,26 @@ const iframeCache = new Map<ModuleId, HTMLIFrameElement>();
 const iframeUrlLoaded = new Map<ModuleId, string>();
 let toastTimer: number | null = null;
 let cmdSelectedIndex = 0;
+let mobileRailOpen = false;
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+let deferredInstallPrompt: BeforeInstallPromptEvent | null = null;
+
+const isCompactViewport = (): boolean => window.matchMedia('(max-width: 1024px)').matches;
+
+function setMobileRailOpen(open: boolean): void {
+  mobileRailOpen = open;
+  const shell = $<HTMLDivElement>('app');
+  const backdrop = $<HTMLDivElement>('rail-backdrop');
+  shell.classList.toggle('is-mobile-rail-open', open);
+  backdrop.hidden = !open;
+  if (isCompactViewport()) {
+    $<HTMLButtonElement>('btn-toggle-rail').setAttribute('aria-expanded', String(open));
+  }
+}
 
 // DOM Helpers
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -332,7 +352,7 @@ function renderShellAndNav(): void {
   shell.classList.toggle('is-rail-collapsed', state.railCollapsed);
   $<HTMLButtonElement>('btn-toggle-rail').setAttribute(
     'aria-expanded',
-    String(!state.railCollapsed)
+    String(isCompactViewport() ? mobileRailOpen : !state.railCollapsed)
   );
 
   // Active nav buttons
@@ -983,6 +1003,7 @@ function wireEvents(): void {
   document.querySelectorAll<HTMLElement>('[data-nav]').forEach((el) => {
     el.addEventListener('click', () => {
       const target = el.dataset.nav as ViewId;
+      setMobileRailOpen(false);
       setView(target, true);
     });
   });
@@ -991,14 +1012,33 @@ function wireEvents(): void {
   document.querySelectorAll<HTMLElement>('[data-preset]').forEach((el) => {
     el.addEventListener('click', () => {
       const preset = el.dataset.preset as 'pitch' | 'flight';
+      setMobileRailOpen(false);
       launchPreset(preset);
     });
   });
 
-  // Rail toggle
+  // Rail toggle (slide-out drawer on tablet/mobile, collapsible rail on desktop)
   $<HTMLButtonElement>('btn-toggle-rail').addEventListener('click', () => {
-    state.railCollapsed = !state.railCollapsed;
-    persistAndRender();
+    if (isCompactViewport()) {
+      setMobileRailOpen(!mobileRailOpen);
+    } else {
+      state.railCollapsed = !state.railCollapsed;
+      persistAndRender();
+    }
+  });
+
+  $<HTMLButtonElement>('btn-close-rail').addEventListener('click', () => {
+    setMobileRailOpen(false);
+  });
+
+  $<HTMLDivElement>('rail-backdrop').addEventListener('click', () => {
+    setMobileRailOpen(false);
+  });
+
+  window.addEventListener('resize', () => {
+    if (!isCompactViewport() && mobileRailOpen) {
+      setMobileRailOpen(false);
+    }
   });
 
   // Split toggle
@@ -1138,7 +1178,33 @@ function wireEvents(): void {
 
   // Sources Modal
   $<HTMLButtonElement>('btn-open-sources').addEventListener('click', openSourcesModal);
-  $<HTMLButtonElement>('btn-rail-sources').addEventListener('click', openSourcesModal);
+  $<HTMLButtonElement>('btn-rail-sources').addEventListener('click', () => {
+    setMobileRailOpen(false);
+    openSourcesModal();
+  });
+
+  // PWA Install Prompt
+  const installBtn = $<HTMLButtonElement>('btn-install-pwa');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e as BeforeInstallPromptEvent;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    await deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+    setMobileRailOpen(false);
+    if (outcome === 'accepted') {
+      showToast('CBP Command Center installed');
+    }
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+  });
   $<HTMLButtonElement>('btn-save-sources').addEventListener('click', applySourcesFromModal);
   $<HTMLButtonElement>('btn-all-hosted').addEventListener('click', () => {
     document
@@ -1189,6 +1255,10 @@ function wireEvents(): void {
     if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
 
     const key = e.key.toLowerCase();
+    if (key === 'escape' && mobileRailOpen) {
+      setMobileRailOpen(false);
+      return;
+    }
     if (key === '0') setView('overview', true);
     else if (key === '1') setView('skyframe', true);
     else if (key === '2') setView('aerogrid', true);
@@ -1229,6 +1299,14 @@ function bootstrap(): void {
   window.setInterval(() => {
     void refreshLiveData(false);
   }, 180_000);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Service worker registration failed (e.g. unsupported context)
+      });
+    });
+  }
 }
 
 bootstrap();

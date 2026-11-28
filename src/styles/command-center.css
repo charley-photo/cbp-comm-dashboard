@@ -1760,6 +1760,87 @@ dialog::backdrop {
   z-index: 60;
 }
 
+/* Mobile/Tablet Drawer Helpers & Bottom Nav (hidden on desktop) */
+.rail-backdrop {
+  display: none;
+}
+
+.rail-mobile-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 0.4rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--border-subtle);
+}
+
+.rail-mobile-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+
+.install-pwa-btn {
+  border-color: rgba(56, 189, 248, 0.38);
+  background: rgba(56, 189, 248, 0.12);
+  color: #e0f2fe;
+}
+
+.install-pwa-btn[hidden] {
+  display: none;
+}
+
+.mobile-nav {
+  display: none;
+  grid-area: mobilenav;
+  background: linear-gradient(180deg, #0d1424 0%, #070b14 100%);
+  border-block-start: 1px solid var(--border-subtle);
+  padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+}
+
+.mobile-nav-item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-block-size: 46px;
+  padding: 0.25rem 0.2rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.mobile-nav-item svg {
+  inline-size: 19px;
+  block-size: 19px;
+}
+
+.mobile-nav-item.is-active {
+  color: var(--accent-sky);
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.mobile-nav-item[data-accent='aerogrid'].is-active {
+  color: var(--accent-amber);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.mobile-nav-item[data-accent='market'].is-active {
+  color: var(--accent-emerald);
+  background: rgba(16, 185, 129, 0.12);
+}
+
 /* ==========================================================================
    CONTAINER & VIEWPORT RESPONSIVENESS
    ========================================================================== */
@@ -1780,26 +1861,130 @@ dialog::backdrop {
   }
 }
 
-@media (max-width: 820px) {
-  .shell {
-    grid-template-columns: var(--rail-w-collapsed) minmax(0, 1fr);
+/* Tablet & Mobile: Full-width stage + slide-out navigation drawer */
+@media (max-width: 1024px) {
+  .shell,
+  .shell.is-rail-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'stage';
   }
 
-  .rail-label,
-  .rail-copy,
-  .rail-kbd,
-  .rail-dot,
-  .source-pill-text,
-  .rail-brand-foot,
-  .brand-sub,
-  .btn-label,
-  .cmd-btn-kbd kbd {
-    display: none;
+  .rail {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: min(296px, 84dvw);
+    max-block-size: 100dvb;
+    padding: calc(0.85rem + env(safe-area-inset-top, 0px)) 0.75rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
+    z-index: 45;
+    transform: translateX(-105%);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.65);
+  }
+
+  .shell.is-mobile-rail-open .rail {
+    transform: translateX(0);
+  }
+
+  /* Always show full labels inside the slide-out drawer */
+  .shell.is-rail-collapsed .rail-label,
+  .shell.is-rail-collapsed .rail-copy,
+  .shell.is-rail-collapsed .rail-dot,
+  .shell.is-rail-collapsed .source-pill-text,
+  .shell.is-rail-collapsed .rail-brand-foot {
+    display: flex;
+  }
+
+  .shell.is-rail-collapsed .rail-label {
+    display: block;
+  }
+
+  .shell.is-rail-collapsed .rail-item {
+    justify-content: flex-start;
+    padding: 0.6rem 0.55rem;
+  }
+
+  .rail-mobile-head {
+    display: flex;
   }
 
   .rail-item {
-    justify-content: center;
-    padding: 0.4rem;
+    padding: 0.6rem 0.55rem;
+    min-block-size: 44px;
+  }
+
+  .rail-kbd {
+    display: none;
+  }
+
+  .rail-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 15, 0.68);
+    backdrop-filter: blur(3px);
+    z-index: 40;
+  }
+
+  .rail-backdrop[hidden] {
+    display: none;
+  }
+}
+
+/* Mobile Phones: Bottom tab bar + single-column cards */
+@media (max-width: 768px) {
+  .shell,
+  .shell.is-rail-collapsed {
+    grid-template-rows: calc(var(--topbar-h) + env(safe-area-inset-top, 0px)) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'header'
+      'stage'
+      'mobilenav';
+  }
+
+  .topbar {
+    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-inline: 0.55rem;
+    gap: 0.45rem;
+  }
+
+  .mobile-nav {
+    display: flex;
+    align-items: stretch;
+    gap: 0.15rem;
+  }
+
+  .brand-sub,
+  .btn-label,
+  .cmd-btn-kbd kbd,
+  .shortcut-strip,
+  #btn-ops-drawer {
+    display: none;
+  }
+
+  .icon-btn,
+  .cmd-btn {
+    block-size: 36px;
+    min-inline-size: 36px;
+  }
+
+  .telemetry-grid,
+  .ops-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-band {
+    padding: 1rem;
+  }
+
+  .hero-actions {
+    inline-size: 100%;
+  }
+
+  .hero-actions > * {
+    flex: 1 1 auto;
   }
 
   .workspace-grid[data-layout='split'] {
@@ -1809,5 +1994,34 @@ dialog::backdrop {
 
   .split-handle {
     display: none;
+  }
+
+  .ops-drawer {
+    inline-size: min(420px, 100dvw);
+  }
+
+  .toast {
+    inset-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    inset-inline: 0.75rem;
+    text-align: center;
+  }
+}
+
+/* Compact Phones */
+@media (max-width: 640px) {
+  .topbar-divider,
+  .context-pill,
+  .pane-url,
+  #btn-split-toggle {
+    display: none;
+  }
+
+  .pane-bar {
+    padding-inline: 0.5rem;
+    gap: 0.4rem;
+  }
+
+  .pane-select {
+    max-inline-size: 160px;
   }
 }
